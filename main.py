@@ -8,7 +8,13 @@ from pathlib import Path
 from dotenv import load_dotenv
 from openai import OpenAI
 
-from agents import CoordinatorAgent, ExplainerAgent, ReviewerAgent, TermExtractorAgent
+from agents import (
+    CoordinatorAgent,
+    ExplainerAgent,
+    PedagogyPlannerAgent,
+    ReviewerAgent,
+    TermExtractorAgent,
+)
 from tools import AgentOutputError, GlossaryTool
 
 
@@ -61,6 +67,7 @@ def main() -> None:
 
         coordinator = CoordinatorAgent(
             term_extractor=TermExtractorAgent(client=client, model=model),
+            pedagogy_planner=PedagogyPlannerAgent(client=client, model=model),
             explainer=ExplainerAgent(client=client, model=model, glossary=glossary),
             reviewer=ReviewerAgent(client=client, model=model, glossary=glossary),
         )

@@ -37,16 +37,40 @@ Return ONLY JSON with schema:
 }
 Rules:
 - Stay grounded in the given paragraph.
+- Use the pedagogy plan when deciding how to explain each term.
 - Keep each field concise and helpful.
 - Analogy/example must aid understanding and must not be misleading.
 - If reviewer feedback is provided, revise accordingly.
 """.strip()
 
 
+PEDAGOGY_PLANNER_SYSTEM_PROMPT = """
+You are the Pedagogy Planner agent in a multi-agent educational system.
+Task: for each provided term, create a concise teaching plan grounded in the paragraph.
+Return ONLY JSON with schema:
+{
+  "plans": [
+    {
+      "term": "...",
+      "difficulty_level": "beginner|intermediate|advanced",
+      "explanation_strategy": "definition_first|analogy_first|example_first",
+      "teaching_focus": "..."
+    }
+  ]
+}
+Rules:
+- Stay grounded in the given paragraph and provided terms only.
+- Create exactly one plan per provided term.
+- Do not invent terms.
+- Keep teaching_focus short and actionable.
+""".strip()
+
+
 REVIEWER_SYSTEM_PROMPT = """
 You are the Reviewer agent in a multi-agent educational system.
 Evaluate each explanation for: accuracy, clarity, relevance to the paragraph,
-and whether the analogy/example is helpful and not misleading.
+whether the analogy/example is helpful and not misleading, and alignment with
+the pedagogy plan.
 Return ONLY JSON with schema:
 {"approved": true|false, "feedback": "short actionable feedback"}
 Rules:

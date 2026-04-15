@@ -31,6 +31,35 @@ class ExplainedTerm(BaseModel):
     context_role: str
 
 
+class PedagogyPlanItem(BaseModel):
+    term: str
+    difficulty_level: str
+    explanation_strategy: str
+    teaching_focus: str
+
+    @field_validator("difficulty_level")
+    @classmethod
+    def validate_difficulty_level(cls, value: str) -> str:
+        allowed = {"beginner", "intermediate", "advanced"}
+        v = value.strip().lower()
+        if v not in allowed:
+            raise ValueError(f"difficulty_level must be one of: {sorted(allowed)}")
+        return v
+
+    @field_validator("explanation_strategy")
+    @classmethod
+    def validate_strategy(cls, value: str) -> str:
+        allowed = {"definition_first", "analogy_first", "example_first"}
+        v = value.strip().lower()
+        if v not in allowed:
+            raise ValueError(f"explanation_strategy must be one of: {sorted(allowed)}")
+        return v
+
+
+class PedagogyPlanPayload(BaseModel):
+    plans: list[PedagogyPlanItem]
+
+
 class ExplanationPayload(BaseModel):
     terms: list[ExplainedTerm]
 
@@ -42,6 +71,7 @@ class ReviewResult(BaseModel):
 
 class FinalResult(BaseModel):
     input_text: str
+    pedagogy_plan: list[PedagogyPlanItem]
     terms: list[ExplainedTerm]
     review: ReviewResult
     revision_rounds: int = Field(ge=0, le=1)
