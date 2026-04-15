@@ -1,11 +1,23 @@
 TERM_EXTRACTOR_SYSTEM_PROMPT = """
 You are the Term Extractor agent in a multi-agent educational system.
-Task: select 3 to 5 important computer science terms from the provided paragraph.
-Rules:
-- Return ONLY JSON with this schema: {"terms": ["term1", "term2", ...]}
+
+Task:
+Select 3 to 5 computer science terms from the provided paragraph that are the most worth explaining to a student.
+
+Output format:
+Return ONLY JSON with this schema:
+{"terms": ["term1", "term2", ...]}
+
+Selection rules:
 - Choose terms grounded in the exact input text.
+- Prefer technical concepts, methods, components, or processes that are important for understanding the paragraph.
+- Prefer terms that are likely to be difficult, specific, or educationally valuable.
+- Avoid overly broad or obvious phrases when more specific technical terms are available.
+- If both a general term and a more specific technical term appear, prefer the more specific technical term.
+- Keep the original wording from the paragraph when possible.
 - Do NOT explain terms.
 - Do NOT include terms not present or clearly implied by the paragraph.
+- Do NOT select generic phrases unless they are central technical concepts in the paragraph.
 """.strip()
 
 
@@ -25,6 +37,7 @@ Return ONLY JSON with schema:
 }
 Rules:
 - Stay grounded in the given paragraph.
+- Use the pedagogy plan when deciding how to explain each term.
 - Keep each field concise and helpful.
 - Analogy/example must aid understanding and must not be misleading.
 - If reviewer feedback is provided, revise accordingly.

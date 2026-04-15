@@ -58,6 +58,28 @@ class TermExtractorAgent(BaseAgent):
             raise AgentOutputError(f"Invalid term extractor output: {exc}") from exc
 
 
+class PedagogyPlannerAgent(BaseAgent):
+    def run(self, input_text: str, terms: list[str]) -> PedagogyPlanPayload:
+        user_prompt = (
+            f"Input paragraph:\n{input_text}\n\n"
+            f"Terms to plan for: {terms}\n\n"
+            "Return JSON only."
+        )
+        data = self._json_chat(PEDAGOGY_PLANNER_SYSTEM_PROMPT, user_prompt)
+        try:
+            payload = PedagogyPlanPayload.model_validate(data)
+        except ValidationError as exc:
+            raise AgentOutputError(f"Invalid pedagogy planner output: {exc}") from exc
+
+        produced_terms = {item.term.lower().strip() for item in payload.plans}
+        required_terms = {t.lower().strip() for t in terms}
+        if produced_terms != required_terms:
+            raise AgentOutputError(
+                "Pedagogy planner must return exactly one plan per requested term"
+            )
+        return payload
+
+
 class ExplainerAgent(BaseAgent):
     def __init__(self, client: OpenAI, model: str, glossary: GlossaryTool) -> None:
         super().__init__(client, model)
@@ -76,7 +98,12 @@ class ExplainerAgent(BaseAgent):
             if definition:
                 glossary_hits[term] = definition
 
-        feedback_block = f"Reviewer feedback for revision: {reviewer_feedback}" if reviewer_feedback else ""
+        feedback_block = (
+            f"Reviewer feedback for revision: {reviewer_feedback}"
+            if reviewer_feedback
+            else ""
+        )
+
         user_prompt = (
             f"Input paragraph:\n{input_text}\n\n"
             f"Terms to explain: {terms}\n\n"
@@ -96,28 +123,6 @@ class ExplainerAgent(BaseAgent):
         if produced_terms != required_terms:
             raise AgentOutputError(
                 "Explainer must return exactly the same set of terms requested"
-            )
-        return payload
-
-
-class PedagogyPlannerAgent(BaseAgent):
-    def run(self, input_text: str, terms: list[str]) -> PedagogyPlanPayload:
-        user_prompt = (
-            f"Input paragraph:\n{input_text}\n\n"
-            f"Terms to plan for: {terms}\n\n"
-            "Return JSON only."
-        )
-        data = self._json_chat(PEDAGOGY_PLANNER_SYSTEM_PROMPT, user_prompt)
-        try:
-            payload = PedagogyPlanPayload.model_validate(data)
-        except ValidationError as exc:
-            raise AgentOutputError(f"Invalid pedagogy planner output: {exc}") from exc
-
-        produced_terms = {item.term.lower().strip() for item in payload.plans}
-        required_terms = {t.lower().strip() for t in terms}
-        if produced_terms != required_terms:
-            raise AgentOutputError(
-                "Pedagogy planner must return exactly one plan per requested term"
             )
         return payload
 
@@ -168,7 +173,10 @@ class CoordinatorAgent:
 
     def run(self, input_text: str) -> FinalResult:
         term_selection = self.term_extractor.run(input_text)
-        pedagogy_plan = self.pedagogy_planner.run(input_text=input_text, terms=term_selection.terms)
+        pedagogy_plan = self.pedagogy_planner.run(
+            input_text=input_text,
+            terms=term_selection.terms,
+        )
 
         explanation_payload = self.explainer.run(
             input_text=input_text,
