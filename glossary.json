@@ -1,0 +1,20 @@
+{
+  "transformer": "A neural network architecture that processes sequences using self-attention instead of recurrence.",
+  "attention": "A mechanism that lets a model focus on the most relevant parts of an input when producing an output.",
+  "embedding": "A dense numeric vector that represents a token, word, or item in a semantic space.",
+  "tokenization": "The process of splitting text into smaller units (tokens) that a model can process.",
+  "fine-tuning": "Training a pre-trained model further on a smaller task-specific dataset.",
+  "overfitting": "When a model learns training data too closely and performs poorly on new data.",
+  "vector database": "A database optimized for storing and searching high-dimensional vectors.",
+  "retrieval-augmented generation": "A method that retrieves external information and feeds it to a language model before generating an answer.",
+  "inference": "The stage where a trained model is used to make predictions or generate outputs.",
+  "latency": "The time delay between sending a request and receiving a response.",
+  "self-attention": "A form of attention where each token attends to other tokens in the same sequence.",
+  "gradient descent": "An optimization algorithm that updates model parameters to reduce error.",
+  "regularization": "Techniques used to reduce overfitting and improve generalization.",
+  "generalization": "A model's ability to perform well on unseen data.",
+  "hyperparameter": "A training configuration value set before learning begins, such as learning rate.",
+  "learning rate": "A parameter controlling the size of updates during optimization.",
+  "loss function": "A function that measures how far model predictions are from target values.",
+  "benchmark": "A standardized task or dataset used to compare model performance."
+}
